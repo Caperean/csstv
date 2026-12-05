@@ -7,7 +7,7 @@
 #Symbols folder
 .alpackages/
 #Build folder
-.build/
+build/
 #Snapshots folder
 .snapshots/
 #Testing Output folder
@@ -23,3 +23,4 @@ rad.json
 *.flf
 #Test results file
 TestResults.xml
+

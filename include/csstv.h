@@ -57,7 +57,9 @@ typedef enum
     CSSTV_ERROR_INVALID_IMAGE = -6,
     CSSTV_ERROR_INVALID_SAMPLE_RATE = -7,
     CSSTV_ERROR_NOT_INITIALIZED = -8,
-    CSSTV_ERROR_NOT_READY = -9
+    CSSTV_ERROR_NOT_READY = -9,
+    CSSTV_ERROR_BUSY = -10,
+    CSSTV_ERROR_INVALID_PARAM = -11
 
 } csstv_status_t;
 
@@ -364,6 +366,50 @@ typedef enum
 } csstv_txrx_driver_type_t;
 
 /*
+ * GPIO values for platform-specific TX/RX configuration.
+ * CSSTV_TXRX_GPIO_UNUSED disables an optional signal.
+ * CSSTV_TXRX_GPIO_DEFAULT asks the driver to use its board default.
+ */
+#define CSSTV_TXRX_GPIO_UNUSED  ((int32_t)-1)
+#define CSSTV_TXRX_GPIO_DEFAULT ((int32_t)-2)
+
+/*
+ * I2S TX/RX configuration.
+ *
+ * ESP32-C3/C6 ESP-IDF drivers use the GPIO/DMA fields. STM32 HAL drivers
+ * use handle as an initialized I2S_HandleTypeDef* and ignore the GPIO
+ * fields. GPIO fields may be set to CSSTV_TXRX_GPIO_DEFAULT to select the
+ * driver's default pinout or CSSTV_TXRX_GPIO_UNUSED when the signal is not
+ * required by the connected codec.
+ */
+typedef struct
+{
+    void *handle;
+
+    int32_t bclk_gpio;
+    int32_t ws_gpio;
+    int32_t dout_gpio;
+    int32_t din_gpio;
+    int32_t mclk_gpio;
+
+    uint32_t dma_desc_num;
+    uint32_t dma_frame_num;
+    uint32_t timeout_ms;
+
+    bool invert_mclk;
+    bool invert_bclk;
+    bool invert_ws;
+
+} csstv_txrx_i2s_config_t;
+
+/*
+ * Initialize an I2S configuration with driver-default values.
+ */
+void csstv_txrx_i2s_config_init(
+    csstv_txrx_i2s_config_t *config
+);
+
+/*
  * TX/RX handle for embedded audio I/O
  */
 #ifndef CSSTV_TXRX_STORAGE_SIZE
@@ -400,6 +446,23 @@ csstv_status_t csstv_txrx_init(
     int direction,  /* 0 for TX, 1 for RX */
     uint32_t sample_rate,
     uint32_t buffer_size
+);
+
+/*
+ * Initialize TX/RX with driver-specific configuration.
+ *
+ * config/config_size are interpreted by the selected driver. For
+ * CSSTV_TXRX_DRIVER_I2S, config must point to csstv_txrx_i2s_config_t
+ * (or be NULL to use platform defaults).
+ */
+csstv_status_t csstv_txrx_init_ex(
+    csstv_txrx_t *txrx,
+    csstv_txrx_driver_type_t driver_type,
+    int direction,  /* 0 for TX, 1 for RX */
+    uint32_t sample_rate,
+    uint32_t buffer_size,
+    const void *config,
+    size_t config_size
 );
 
 /*

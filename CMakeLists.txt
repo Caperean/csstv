@@ -13,14 +13,8 @@ if(NOT CSSTV_ENABLE_TXRX)
     list(FILTER CSSTV_SOURCES EXCLUDE REGEX ".*txrx.*\\.cpp$")
 endif()
 
-# Add platform-specific TX/RX sources if TX/RX is enabled
-# These are conditionally compiled via preprocessor guards
-if(CSSTV_ENABLE_TXRX)
-    file(GLOB_RECURSE PLATFORM_SOURCES
-        src/platform/*/*.cpp
-    )
-    list(APPEND CSSTV_SOURCES ${PLATFORM_SOURCES})
-endif()
+# Platform TX/RX drivers live in src/txrx/ and are picked up by the
+# src/*.cpp glob above; they self-guard on the target architecture.
 
 add_library(csstv_lib ${CSSTV_SOURCES})
 
@@ -34,6 +28,13 @@ target_include_directories(csstv_lib PUBLIC
 # Add TX/RX definitions if enabled
 if(CSSTV_ENABLE_TXRX)
     target_compile_definitions(csstv_lib PUBLIC CSSTV_ENABLE_TXRX=1)
+endif()
+
+# Linux ALSA audio driver (Raspberry Pi OS, x86-64 embedded Linux, ...)
+option(CSSTV_ENABLE_ALSA "Enable Linux ALSA audio driver" ON)
+if(CSSTV_ENABLE_ALSA AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CSSTV_ENABLE_TXRX)
+    target_compile_definitions(csstv_lib PUBLIC CSSTV_ENABLE_ALSA=1)
+    target_link_libraries(csstv_lib PUBLIC asound)
 endif()
 
 # All PD modes are exercised by the test suite (encode + decode).

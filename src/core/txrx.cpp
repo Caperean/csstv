@@ -19,26 +19,30 @@ const TxRxState *txrx_state(const csstv_txrx_t *txrx)
     return reinterpret_cast<const TxRxState *>(txrx->storage);
 }
 
-/* Platform-specific factory function declarations */
-#if defined(__AVR__)
-extern TxRxDriver *create_pwm_tx_driver(void *driver_state, size_t driver_state_size);
-extern TxRxDriver *create_adc_rx_driver(void *driver_state, size_t driver_state_size);
-#elif defined(__arm__)
-extern TxRxDriver *create_pwm_tx_driver(void *driver_state, size_t driver_state_size);
-extern TxRxDriver *create_adc_rx_driver(void *driver_state, size_t driver_state_size);
-#elif defined(__riscv)
-extern TxRxDriver *create_pwm_tx_driver(void *driver_state, size_t driver_state_size);
-extern TxRxDriver *create_adc_rx_driver(void *driver_state, size_t driver_state_size);
-#else
-extern TxRxDriver *create_pwm_tx_driver(void *driver_state, size_t driver_state_size);
-extern TxRxDriver *create_adc_rx_driver(void *driver_state, size_t driver_state_size);
-#endif
-
-extern TxRxDriver *create_i2s_txrx_driver(void *driver_state, size_t driver_state_size);
-
 } /* namespace csstv */
 
 extern "C" {
+
+void csstv_txrx_i2s_config_init(csstv_txrx_i2s_config_t *config)
+{
+    if (config == NULL)
+    {
+        return;
+    }
+
+    config->handle = NULL;
+    config->bclk_gpio = CSSTV_TXRX_GPIO_DEFAULT;
+    config->ws_gpio = CSSTV_TXRX_GPIO_DEFAULT;
+    config->dout_gpio = CSSTV_TXRX_GPIO_DEFAULT;
+    config->din_gpio = CSSTV_TXRX_GPIO_DEFAULT;
+    config->mclk_gpio = CSSTV_TXRX_GPIO_DEFAULT;
+    config->dma_desc_num = 0U;
+    config->dma_frame_num = 0U;
+    config->timeout_ms = 0U;
+    config->invert_mclk = false;
+    config->invert_bclk = false;
+    config->invert_ws = false;
+}
 
 csstv_status_t csstv_txrx_init(
     csstv_txrx_t *txrx,
@@ -46,6 +50,25 @@ csstv_status_t csstv_txrx_init(
     int direction,
     uint32_t sample_rate,
     uint32_t buffer_size)
+{
+    return csstv_txrx_init_ex(
+        txrx,
+        driver_type,
+        direction,
+        sample_rate,
+        buffer_size,
+        NULL,
+        0U);
+}
+
+csstv_status_t csstv_txrx_init_ex(
+    csstv_txrx_t *txrx,
+    csstv_txrx_driver_type_t driver_type,
+    int direction,
+    uint32_t sample_rate,
+    uint32_t buffer_size,
+    const void *config,
+    size_t config_size)
 {
     using csstv::TxRxState;
     using csstv::TxRxDirection;
@@ -64,6 +87,17 @@ csstv_status_t csstv_txrx_init(
     if (direction != 0 && direction != 1)
     {
         return CSSTV_ERROR_INVALID_IMAGE;
+    }
+
+    if ((config == NULL) != (config_size == 0U))
+    {
+        return CSSTV_ERROR_INVALID_ARGUMENT;
+    }
+
+    if (driver_type == CSSTV_TXRX_DRIVER_I2S && config != NULL &&
+        config_size < sizeof(csstv_txrx_i2s_config_t))
+    {
+        return CSSTV_ERROR_INVALID_ARGUMENT;
     }
 
     TxRxState *state = csstv::txrx_state(txrx);
@@ -108,7 +142,9 @@ csstv_status_t csstv_txrx_init(
         case CSSTV_TXRX_DRIVER_I2S:
             state->driver = csstv::create_i2s_txrx_driver(
                 state->driver_state,
-                sizeof(state->driver_state));
+                sizeof(state->driver_state),
+                config,
+                config_size);
             break;
 
         case CSSTV_TXRX_DRIVER_CUSTOM:

@@ -16,7 +16,7 @@ This document describes the Application Binary Interface (ABI) for the CSSTV lib
 The following ABI components are guaranteed to remain stable within the 0.1.x release series:
 
 - **Public C API function signatures**
-- **Public structure layouts** (csstv_encoder_t, csstv_decoder_t, csstv_image_t)
+- **Public structure layouts** (csstv_encoder_t, csstv_decoder_t, csstv_image_t, csstv_txrx_t when enabled)
 - **Alignment requirements** (16-byte alignment for encoder/decoder handles)
 - **Storage sizes** (CSSTV_ENCODER_STORAGE_SIZE, CSSTV_DECODER_STORAGE_SIZE)
 - **Enum values** (csstv_mode_t, csstv_pixel_format_t, csstv_status_t)
@@ -102,6 +102,87 @@ Offset 4-7:     format (csstv_pixel_format_t)
 Offset 8-15:    stride (size_t)
 Offset 16-23:   data (uint8_t*)
 ```
+
+## TX/RX Handle (Optional)
+
+TX/RX support is compiled only when `CSSTV_ENABLE_TXRX=1`.
+
+```c
+typedef struct {
+    csstv_txrx_alignment_t alignment;
+    uint8_t storage[CSSTV_TXRX_STORAGE_SIZE];
+} csstv_txrx_t;
+```
+
+**Properties:**
+- Size: `CSSTV_TXRX_STORAGE_SIZE` bytes (512 by default)
+- Alignment: 16 bytes
+- Placement: Stack-allocated or embedded in caller-owned storage
+- Lifetime: Managed by caller via `csstv_txrx_init()` / `csstv_txrx_deinit()`
+
+I2S platform drivers accept `csstv_txrx_i2s_config_t` through
+`csstv_txrx_init_ex()`. ESP32 parts (ESP32, S2, S3, C3, C6, H2) use the
+GPIO/DMA fields. STM32 HAL
+drivers use `handle` as an initialized `I2S_HandleTypeDef *` and ignore the
+GPIO fields. RP2040/RP2350 use the GPIO fields (`bclk_gpio`, `ws_gpio`,
+and `dout_gpio`/`din_gpio` for the serial-data pin) and ignore `handle`;
+defaults are BCLK=GP7, WS=GP8, SD=GP6, and the PIO side-set requires
+`ws == bclk + 1`. nRF52/nRF53 use the GPIO fields mapped to the I2S
+pins (`bclk`->SCK, `ws`->LRCK, `mclk`->MCK, `dout`->SDOUT, `din`->SDIN;
+P0 pins 0-31, defaults SCK=4, LRCK=5, MCK=unconnected, SDOUT=6,
+SDIN=7) and ignore `handle`. GPIO fields may use `CSSTV_TXRX_GPIO_DEFAULT` for the
+driver's board default or `CSSTV_TXRX_GPIO_UNUSED` for optional unused
+signals. `csstv_txrx_i2s_config_init()` initializes the structure to
+driver defaults.
+
+PWM TX and ADC RX drivers are provided per target. AVR coverage:
+
+- **PWM TX:** ATmega328/P, ATmega2560, ATmega32U4 (Timer0 sample tick +
+  Timer2/Timer4 PWM carrier), ATmega8 (Timer1 CTC sample tick + Timer2 PWM
+  on PB3), ATtiny25/45/85/84/44/24 (Timer1 CTC sample tick + Timer0 Fast PWM on
+  OC0B/PB1). Note: on the ATtiny parts, PWM TX and ADC RX both need
+  Timer0, so only one direction can run at a time.
+- **ADC RX:** the same ATmega parts (Timer1-triggered ADC), ATmega8
+  (Timer1 COMPB software trigger), and the classic ATtiny family
+  ATtiny13/13A/25/45/85/84/44/24 (Timer0 Compare Match A hardware
+  auto-trigger). Other AVR parts (e.g. ATtiny1616, ATmega4809) return
+  `CSSTV_ERROR_UNSUPPORTED_MODE`.
+
+RISC-V coverage:
+
+- **CH32V003** (WCH EVT `ch32v00x` SPL): PWM TX on TIM1_CH1/PD2 with TIM2
+  update-tick sample clock; ADC RX on ADC1 channel 0 (PA2) with TIM2
+  update-tick sampling. TX and RX share TIM2's update IRQ, so only one
+  direction should run at a time. Requires the EVT peripheral library and
+  `__enable_irq()` (called by `start()`).
+- **CH32V203 / CH32V208** (WCH EVT `ch32v20x` SPL): same architecture —
+  PWM TX on TIM1_CH1/PA8, ADC RX on ADC1 channel 0 (PA0), TIM2 update-tick
+  sample clock shared between TX and RX. Requires a build define such as
+  `-DCH32V203` or `-DCH32V20x` plus the EVT peripheral library.
+- **CH32V307 / CH32V305** (WCH EVT `ch32v30x` SPL): same architecture —
+  PWM TX on TIM1_CH1/PA8, ADC RX on ADC1 channel 0 (PA0), TIM2 update-tick
+  sample clock shared between TX and RX. Requires a build define such as
+  `-DCH32V307` or `-DCH32V30x` plus the EVT peripheral library.
+- **ESP32 / ESP32-S2 / ESP32-S3 / ESP32-C3 / ESP32-C6 / ESP32-H2**: I2S via
+  ESP-IDF (see above).
+- Other RISC-V parts (GD32VF103, BL602/702, K210, SiFive)
+  still use the generic PWM/ADC skeleton drivers pending vendor SDK
+  integration; K210 additionally needs FPIOA pin mux + DMA for I2S.
+
+Raspberry Pi family coverage:
+
+- **RP2040 / RP2350** (Pico SDK): PWM TX on a hardware PWM slice
+  (default GP15) with TIMER0 alarm sample clock; ADC RX on the hardware
+  ADC (default GP26/ADC0) with TIMER1 alarm sample clock; I2S via a PIO
+  state machine plus two chained DMA channels (16-bit mono, L/R
+  duplicated on TX; 32-bit left-justified words on RX). TX and RX use
+  separate timers/PIOs, so full duplex is possible. Requires the Pico SDK
+  (`LIB_PICO_PLATFORM`/`PICO_RP2040`/`PICO_RP2350`). Only one I2S
+  instance per direction is supported.
+- **Raspberry Pi OS (Zero/1/2/3/4/5) and other Linux**: I2S-class audio
+  via ALSA (`snd_pcm_open` on the `default` device, S16_LE mono). Enabled
+  by `CSSTV_ENABLE_ALSA` (default ON on Linux) and links `-lasound`.
+  Blocking API — feed it from an audio thread for real-time use.
 
 ## Mode Information
 
@@ -272,6 +353,16 @@ csstv_decoder_get_image
 csstv_decoder_reset
 csstv_decoder_deinit
 csstv_decoder_get_detected_mode
+csstv_txrx_i2s_config_init
+csstv_txrx_init
+csstv_txrx_init_ex
+csstv_txrx_start
+csstv_txrx_stop
+csstv_txrx_write
+csstv_txrx_read
+csstv_txrx_is_running
+csstv_txrx_available
+csstv_txrx_deinit
 csstv_mode_supported
 csstv_mode_get_info
 csstv_version_string

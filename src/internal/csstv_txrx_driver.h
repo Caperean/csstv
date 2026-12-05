@@ -119,7 +119,7 @@ struct TxRxState
 /*
  * Create a PWM-based TX driver.
  * This uses a timer with PWM output to generate audio.
- * Available on: AVR, ARM, RISC-V (most MCUs)
+ * Available on: ARM, AVR, RISC-V
  */
 TxRxDriver *create_pwm_tx_driver(
     void *driver_state,
@@ -128,7 +128,7 @@ TxRxDriver *create_pwm_tx_driver(
 /*
  * Create an ADC-based RX driver.
  * This uses an ADC to sample audio input.
- * Available on: AVR, ARM, RISC-V (most MCUs)
+ * Available on: ARM, AVR, RISC-V
  */
 TxRxDriver *create_adc_rx_driver(
     void *driver_state,
@@ -137,11 +137,14 @@ TxRxDriver *create_adc_rx_driver(
 /*
  * Create an I2S-based TX/RX driver.
  * This uses I2S audio interface for high-quality audio.
- * Available on: ARM, RISC-V (advanced MCUs)
+ * Available on: ESP32-C3/C6 (ESP-IDF), STM32 (HAL),
+ * RP2040/RP2350 (PIO + DMA), nRF52/nRF53 (nrfx I2S), Linux (ALSA)
  */
 TxRxDriver *create_i2s_txrx_driver(
     void *driver_state,
-    size_t driver_state_size);
+    size_t driver_state_size,
+    const void *config,
+    size_t config_size);
 
 } /* namespace csstv */
 
