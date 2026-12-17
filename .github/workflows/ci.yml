@@ -49,7 +49,7 @@ jobs:
             \( -name '*.h' -o -name '*.hpp' -o -name '*.c' -o -name '*.cpp' \))
 
           for f in $files; do
-            clang-format-18 -i "$f"
+            clang-format -i "$f"
           done
 
 
