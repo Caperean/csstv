@@ -4,7 +4,7 @@
 /*
  * csstv - SSTV encode/decode library
  *
- * Version 0.1.4
+ * Version 0.1.5
 
  */
 
@@ -34,7 +34,7 @@ extern "C" {
 
 #define CSSTV_VERSION_MAJOR 0U
 #define CSSTV_VERSION_MINOR 1U
-#define CSSTV_VERSION_PATCH 0U
+#define CSSTV_VERSION_PATCH 5U
 
 #define CSSTV_VERSION_NUMBER \
     ((CSSTV_VERSION_MAJOR * 10000U) + \
