@@ -12,7 +12,7 @@ namespace csstv {
  * Platform-specific factory function implementations.
  *
  * PWM/ADC drivers are implemented for ARM, AVR, and RISC-V
- * (src/txrx/txrx_{pwm,adc}_{arm,avr,riscv}.cpp, compiled via src/*.cpp glob).
+ * (src/txrx/txrx_{pwm,adc}_{arm,avr,riscv,ch32v,rp2040}.cpp, compiled via glob).
  * All other targets get nullptr stubs, which makes
  * csstv_txrx_init() fail with CSSTV_ERROR_UNSUPPORTED_MODE.
  */

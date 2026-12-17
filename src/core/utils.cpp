@@ -1,37 +1,10 @@
 #include "csstv_utils.h"
 
-#include "csstv_internal.h"
-
 #include <string.h>
-
-namespace csstv {
-
-/* Internal encoder state helper */
-EncoderState *encoder_state(csstv_encoder_t *encoder)
-{
-    return reinterpret_cast<EncoderState *>(encoder->storage);
-}
-
-const EncoderState *encoder_state(const csstv_encoder_t *encoder)
-{
-    return reinterpret_cast<const EncoderState *>(encoder->storage);
-}
-
-/* Internal decoder state helper */
-DecoderState *decoder_state(csstv_decoder_t *decoder)
-{
-    return reinterpret_cast<DecoderState *>(decoder->storage);
-}
-
-const DecoderState *decoder_state(const csstv_decoder_t *decoder)
-{
-    return reinterpret_cast<const DecoderState *>(decoder->storage);
-}
-
-} /* namespace csstv */
 
 extern "C" {
 
+#if CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_stream_encoder_to_tx(
     csstv_encoder_t *encoder,
     csstv_txrx_t *txrx,
@@ -89,7 +62,9 @@ csstv_status_t csstv_utils_stream_encoder_to_tx(
 
     return CSSTV_OK;
 }
+#endif /* CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX */
 
+#if CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_stream_rx_to_decoder(
     csstv_txrx_t *rx,
     csstv_decoder_t *decoder,
@@ -142,7 +117,9 @@ csstv_status_t csstv_utils_stream_rx_to_decoder(
 
     return CSSTV_OK;
 }
+#endif /* CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX */
 
+#if CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_transmit_image(
     csstv_mode_t mode,
     uint32_t sample_rate,
@@ -191,7 +168,9 @@ csstv_status_t csstv_utils_transmit_image(
 
     return status;
 }
+#endif /* CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX */
 
+#if CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_receive_image(
     csstv_mode_t mode,
     uint32_t sample_rate,
@@ -240,6 +219,7 @@ csstv_status_t csstv_utils_receive_image(
 
     return status;
 }
+#endif /* CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX */
 
 size_t csstv_utils_calculate_buffer_size(csstv_mode_t mode)
 {
@@ -274,6 +254,7 @@ size_t csstv_utils_calculate_buffer_size(csstv_mode_t mode)
     }
 }
 
+#if CSSTV_ENABLE_ENCODER
 csstv_status_t csstv_utils_simple_transmit(
     csstv_mode_t mode,
     uint32_t sample_rate,
@@ -337,7 +318,9 @@ csstv_status_t csstv_utils_simple_transmit(
 
     return CSSTV_OK;
 }
+#endif /* CSSTV_ENABLE_ENCODER */
 
+#if CSSTV_ENABLE_DECODER
 csstv_status_t csstv_utils_simple_receive(
     csstv_mode_t mode,
     uint32_t sample_rate,
@@ -404,5 +387,6 @@ csstv_status_t csstv_utils_simple_receive(
 
     return CSSTV_OK;
 }
+#endif /* CSSTV_ENABLE_DECODER */
 
 } /* extern "C" */

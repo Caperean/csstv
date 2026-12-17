@@ -46,12 +46,14 @@ extern "C" {
  *   CSSTV_ERROR_NOT_READY if encoder/decoder not ready
  *   Other error codes from encoder/txrx operations
  */
+#if CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_stream_encoder_to_tx(
     csstv_encoder_t *encoder,
     csstv_txrx_t *txrx,
     csstv_sample_t *buffer,
     size_t buffer_size
 );
+#endif /* CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX */
 
 /*
  * Stream RX input to decoder.
@@ -71,12 +73,14 @@ csstv_status_t csstv_utils_stream_encoder_to_tx(
  *   CSSTV_ERROR_NOT_READY if decoder/txrx not ready
  *   Other error codes from decoder/txrx operations
  */
+#if CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_stream_rx_to_decoder(
     csstv_txrx_t *rx,
     csstv_decoder_t *decoder,
     csstv_sample_t *buffer,
     size_t buffer_size
 );
+#endif /* CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX */
 
 /*
  * ============================================================================
@@ -108,6 +112,7 @@ csstv_status_t csstv_utils_stream_rx_to_decoder(
  *   CSSTV_ERROR_NULL if any parameter is NULL
  *   Other error codes from operations
  */
+#if CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_transmit_image(
     csstv_mode_t mode,
     uint32_t sample_rate,
@@ -116,6 +121,7 @@ csstv_status_t csstv_utils_transmit_image(
     csstv_sample_t *buffer,
     size_t buffer_size
 );
+#endif /* CSSTV_ENABLE_ENCODER && CSSTV_ENABLE_TXRX */
 
 /*
  * Complete receive operation: receive via RX and decode image.
@@ -141,6 +147,7 @@ csstv_status_t csstv_utils_transmit_image(
  *   CSSTV_ERROR_NULL if any parameter is NULL
  *   Other error codes from operations
  */
+#if CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX
 csstv_status_t csstv_utils_receive_image(
     csstv_mode_t mode,
     uint32_t sample_rate,
@@ -149,6 +156,7 @@ csstv_status_t csstv_utils_receive_image(
     csstv_sample_t *buffer,
     size_t buffer_size
 );
+#endif /* CSSTV_ENABLE_DECODER && CSSTV_ENABLE_TXRX */
 
 /*
  * ============================================================================
@@ -199,6 +207,7 @@ size_t csstv_utils_calculate_buffer_size(csstv_mode_t mode);
  *   CSSTV_ERROR_NULL if image or callback is NULL
  *   Other error codes from operations
  */
+#if CSSTV_ENABLE_ENCODER
 typedef csstv_status_t (*csstv_tx_callback_t)(
     const csstv_sample_t *samples,
     size_t count,
@@ -212,6 +221,7 @@ csstv_status_t csstv_utils_simple_transmit(
     csstv_tx_callback_t tx_callback,
     void *callback_user_data
 );
+#endif /* CSSTV_ENABLE_ENCODER */
 
 /*
  * Simple single-call receive for classic radio projects.
@@ -235,6 +245,7 @@ csstv_status_t csstv_utils_simple_transmit(
  *   CSSTV_ERROR_NULL if image or callback is NULL
  *   Other error codes from operations
  */
+#if CSSTV_ENABLE_DECODER
 typedef csstv_status_t (*csstv_rx_callback_t)(
     csstv_sample_t *samples,
     size_t capacity,
@@ -249,6 +260,7 @@ csstv_status_t csstv_utils_simple_receive(
     csstv_rx_callback_t rx_callback,
     void *callback_user_data
 );
+#endif /* CSSTV_ENABLE_DECODER */
 
 #ifdef __cplusplus
 }
