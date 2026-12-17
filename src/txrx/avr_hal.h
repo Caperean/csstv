@@ -24,7 +24,8 @@
     #define CSSTV_AVR_PWM_OCR_REG           OCR2A
     #define CSSTV_AVR_PWM_COM_BITS          _BV(COM2A1)
     #define CSSTV_AVR_PWM_WGM_A_BITS        (_BV(WGM21) | _BV(WGM20))
-    #define CSSTV_AVR_PWM_CS_BITS           _BV(CS20) /* No prescaling (62.5 kHz @ 16 MHz) */
+    /* No prescaling (62.5 kHz @ 16 MHz) */
+    #define CSSTV_AVR_PWM_CS_BITS           _BV(CS20)
 
 #elif defined(__AVR_ATmega2560__)
     /* ATmega2560 (Arduino Mega) */
