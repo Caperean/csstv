@@ -195,7 +195,7 @@ csstv_status_t csstv_utils_transmit_image(
 csstv_status_t csstv_utils_receive_image(
     csstv_mode_t mode,
     uint32_t sample_rate,
-    csstv_image_t *image,
+    const csstv_image_t *image,
     csstv_txrx_t *rx,
     csstv_sample_t *buffer,
     size_t buffer_size)
@@ -341,7 +341,7 @@ csstv_status_t csstv_utils_simple_transmit(
 csstv_status_t csstv_utils_simple_receive(
     csstv_mode_t mode,
     uint32_t sample_rate,
-    csstv_image_t *image,
+    const csstv_image_t *image,
     csstv_rx_callback_t rx_callback,
     void *callback_user_data)
 {
