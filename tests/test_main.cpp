@@ -3,6 +3,7 @@
 void run_image_tests();
 void run_modes_tests();
 void run_pd_all_modes_tests();
+void run_robot_all_modes_tests();
 void run_encoder_lifecycle_tests();
 void run_decoder_lifecycle_tests();
 void run_txrx_tests();
@@ -12,6 +13,7 @@ int main()
     run_image_tests();
     run_modes_tests();
     run_pd_all_modes_tests();
+    run_robot_all_modes_tests();
     run_encoder_lifecycle_tests();
     run_decoder_lifecycle_tests();
     run_txrx_tests();

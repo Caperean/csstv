@@ -2,17 +2,15 @@
 A source code SSTV encode/decode library written for embedded systems.
 
 ## Modes
-The current version of csstv supports the following PD modes for both
+The current version of csstv supports the following modes for both
 encoding and decoding:
 
+**PD family**
+- PD50, PD90, PD120, PD160, PD180, PD240, PD290
 
-- PD50
-- PD90
-- PD120
-- PD160
-- PD180
-- PD240
-- PD290
+**Robot family**
+- Robot BW8, BW12, BW24, BW36 (monochrome)
+- Robot C12, C24, C36, C72 (color, YUV)
 
 Encoding accepts GRAY8, RGB888, BGR888, and RGB565 input. Decoding writes
 caller-owned RGB888 output buffers. 

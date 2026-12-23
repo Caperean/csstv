@@ -2,7 +2,7 @@
 
 ## Version
 - ABI Version: 1.0
-- Library Version: 0.1.4
+- Library Version: 0.2.0
 - Date: 2026
 
 ## Overview
@@ -310,7 +310,7 @@ Offset 8-11:    duration_ms (uint32_t)
 - **Patch (X.Y.Z):** Bug fixes, ABI compatible
 
 ### Current ABI Version: 1.0
-Compatible with library versions 0.1.0 through 0.1.x
+Compatible with library versions 0.1.0 through 0.2.x
 
 ### ABI Breaking Changes
 The following require a major version bump:

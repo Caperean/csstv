@@ -4,7 +4,7 @@
 /*
  * csstv - SSTV encode/decode library
  *
- * Version 0.1.5
+ * Version 0.2.0
 
  */
 
@@ -33,8 +33,8 @@ extern "C" {
 /* ========================================================================== */
 
 #define CSSTV_VERSION_MAJOR 0U
-#define CSSTV_VERSION_MINOR 1U
-#define CSSTV_VERSION_PATCH 5U
+#define CSSTV_VERSION_MINOR 2U
+#define CSSTV_VERSION_PATCH 0U
 
 #define CSSTV_VERSION_NUMBER \
     ((CSSTV_VERSION_MAJOR * 10000U) + \
@@ -81,6 +81,25 @@ typedef uint16_t csstv_mode_t;
 #define CSSTV_MODE_PD180 ((csstv_mode_t)0x0105U)
 #define CSSTV_MODE_PD240 ((csstv_mode_t)0x0106U)
 #define CSSTV_MODE_PD290 ((csstv_mode_t)0x0107U)
+
+/* -------------------------------------------------------------------------- */
+/* Robot family                                                               */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Robot B&W modes. Each has three VIS variants (one per R/G/B component
+ * use); csstv transmits the green-component code and decodes all three.
+ */
+#define CSSTV_MODE_ROBOT_BW8  ((csstv_mode_t)0x0201U)
+#define CSSTV_MODE_ROBOT_BW12 ((csstv_mode_t)0x0202U)
+#define CSSTV_MODE_ROBOT_BW24 ((csstv_mode_t)0x0203U)
+#define CSSTV_MODE_ROBOT_BW36 ((csstv_mode_t)0x0204U)
+
+/* Robot color modes (YUV, sequential or interleaved chroma). */
+#define CSSTV_MODE_ROBOT_C12  ((csstv_mode_t)0x0205U)
+#define CSSTV_MODE_ROBOT_C24  ((csstv_mode_t)0x0206U)
+#define CSSTV_MODE_ROBOT_C36  ((csstv_mode_t)0x0207U)
+#define CSSTV_MODE_ROBOT_C72  ((csstv_mode_t)0x0208U)
 
 /* ========================================================================== */
 /* Pixel format                                                               */

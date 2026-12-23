@@ -1,10 +1,12 @@
 #include "csstv.h"
 #include "csstv_mode_driver.h"
 #include "pd/pd.h"
+#include "robot/robot.h"
 
 #if CSSTV_ENABLE_DECODER
 #include "csstv_decoder_driver.h"
 #include "pd/pd_decoder.h"
+#include "robot/robot_decoder.h"
 #endif
 
 namespace csstv {
@@ -16,6 +18,7 @@ namespace {
  * family -- Scottie, Martin, Robot, etc. -- would plug into. */
 constexpr csstv_mode_t kFamilyMask = 0xFF00U;
 constexpr csstv_mode_t kFamilyPd = 0x0100U;
+constexpr csstv_mode_t kFamilyRobot = 0x0200U;
 
 } /* namespace */
 
@@ -24,6 +27,11 @@ bool encoder_mode_supported(csstv_mode_t mode)
     if ((mode & kFamilyMask) == kFamilyPd)
     {
         return pd::find_params(mode) != nullptr;
+    }
+
+    if ((mode & kFamilyMask) == kFamilyRobot)
+    {
+        return robot::find_params(mode) != nullptr;
     }
 
     return false;
@@ -36,6 +44,11 @@ bool decoder_mode_supported(csstv_mode_t mode)
     if ((mode & kFamilyMask) == kFamilyPd)
     {
         return pd::find_decoder_params(mode) != nullptr;
+    }
+
+    if ((mode & kFamilyMask) == kFamilyRobot)
+    {
+        return robot::find_decoder_params(mode) != nullptr;
     }
 
     return false;
@@ -64,6 +77,11 @@ csstv_status_t mode_get_info(csstv_mode_t mode, csstv_mode_info_t *info)
         return pd::make_mode_info(mode, info);
     }
 
+    if ((mode & kFamilyMask) == kFamilyRobot)
+    {
+        return robot::make_mode_info(mode, info);
+    }
+
     return CSSTV_ERROR_UNSUPPORTED_MODE;
 }
 
@@ -72,6 +90,11 @@ ModeDriver *create_mode_driver(csstv_mode_t mode, void *storage, size_t storage_
     if ((mode & kFamilyMask) == kFamilyPd)
     {
         return pd::create(mode, storage, storage_size);
+    }
+
+    if ((mode & kFamilyMask) == kFamilyRobot)
+    {
+        return robot::create(mode, storage, storage_size);
     }
 
     return nullptr;
@@ -84,6 +107,11 @@ DecoderDriver *create_decoder_driver(csstv_mode_t mode, void *storage, size_t st
     if ((mode & kFamilyMask) == kFamilyPd)
     {
         return pd::create_decoder(mode, storage, storage_size);
+    }
+
+    if ((mode & kFamilyMask) == kFamilyRobot)
+    {
+        return robot::create_decoder(mode, storage, storage_size);
     }
 
     return nullptr;
@@ -111,7 +139,7 @@ csstv_status_t csstv_mode_get_info(csstv_mode_t mode, csstv_mode_info_t *info)
 
 const char *csstv_version_string(void)
 {
-    return "0.1.0";
+    return "0.2.0";
 }
 
 } /* extern "C" */

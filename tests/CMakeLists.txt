@@ -3,6 +3,7 @@ add_executable(csstv_tests
     test_image.cpp
     test_modes.cpp
     test_pd_all_modes.cpp
+    test_robot_all_modes.cpp
     test_encoder_lifecycle.cpp
     test_decoder_lifecycle.cpp
     test_txrx.cpp
