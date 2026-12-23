@@ -110,6 +110,22 @@ jobs:
             -DCSSTV_DECODER_MODE_PD180=1 \
             -DCSSTV_DECODER_MODE_PD240=1 \
             -DCSSTV_DECODER_MODE_PD290=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C72=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C72=1 \
             -Iinclude \
             -Isrc/internal \
             -Isrc/modes \
@@ -473,6 +489,22 @@ jobs:
             -DCSSTV_DECODER_MODE_PD180=1 \
             -DCSSTV_DECODER_MODE_PD240=1 \
             -DCSSTV_DECODER_MODE_PD290=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C72=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C72=1 \
             -c "${sources[@]}"
 
           mv ./*.o build/
@@ -556,6 +588,22 @@ jobs:
             -DCSSTV_DECODER_MODE_PD180=1 \
             -DCSSTV_DECODER_MODE_PD240=1 \
             -DCSSTV_DECODER_MODE_PD290=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C72=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C72=1 \
             -c "${sources[@]}"
 
           mv ./*.o build/
@@ -585,6 +633,14 @@ jobs:
           - pd180
           - pd240
           - pd290
+          - robot_bw8
+          - robot_bw12
+          - robot_bw24
+          - robot_bw36
+          - robot_c12
+          - robot_c24
+          - robot_c36
+          - robot_c72
           - all
 
     steps:
@@ -626,6 +682,38 @@ jobs:
 
             pd290)
               echo "CSSTV_MODE=CSSTV_ENCODER_MODE_PD290" >> "$GITHUB_ENV"
+              ;;
+
+            robot_bw8)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_BW8" >> "$GITHUB_ENV"
+              ;;
+
+            robot_bw12)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_BW12" >> "$GITHUB_ENV"
+              ;;
+
+            robot_bw24)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_BW24" >> "$GITHUB_ENV"
+              ;;
+
+            robot_bw36)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_BW36" >> "$GITHUB_ENV"
+              ;;
+
+            robot_c12)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_C12" >> "$GITHUB_ENV"
+              ;;
+
+            robot_c24)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_C24" >> "$GITHUB_ENV"
+              ;;
+
+            robot_c36)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_C36" >> "$GITHUB_ENV"
+              ;;
+
+            robot_c72)
+              echo "CSSTV_MODE=CSSTV_ENCODER_MODE_ROBOT_C72" >> "$GITHUB_ENV"
               ;;
 
             all)
@@ -688,6 +776,38 @@ jobs:
               defines+=(-DCSSTV_ENCODER_MODE_PD290=1)
               ;;
 
+            CSSTV_ENCODER_MODE_ROBOT_BW8)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_BW8=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_BW12)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_BW12=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_BW24)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_BW24=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_BW36)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_BW36=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_C12)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_C12=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_C24)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_C24=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_C36)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_C36=1)
+              ;;
+
+            CSSTV_ENCODER_MODE_ROBOT_C72)
+              defines+=(-DCSSTV_ENCODER_MODE_ROBOT_C72=1)
+              ;;
+
             ALL)
               defines+=(
                 -DCSSTV_ENCODER_MODE_PD50=1
@@ -697,6 +817,14 @@ jobs:
                 -DCSSTV_ENCODER_MODE_PD180=1
                 -DCSSTV_ENCODER_MODE_PD240=1
                 -DCSSTV_ENCODER_MODE_PD290=1
+                -DCSSTV_ENCODER_MODE_ROBOT_BW8=1
+                -DCSSTV_ENCODER_MODE_ROBOT_BW12=1
+                -DCSSTV_ENCODER_MODE_ROBOT_BW24=1
+                -DCSSTV_ENCODER_MODE_ROBOT_BW36=1
+                -DCSSTV_ENCODER_MODE_ROBOT_C12=1
+                -DCSSTV_ENCODER_MODE_ROBOT_C24=1
+                -DCSSTV_ENCODER_MODE_ROBOT_C36=1
+                -DCSSTV_ENCODER_MODE_ROBOT_C72=1
               )
               ;;
 
@@ -788,6 +916,22 @@ jobs:
             -DCSSTV_DECODER_MODE_PD180=1 \
             -DCSSTV_DECODER_MODE_PD240=1 \
             -DCSSTV_DECODER_MODE_PD290=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_ENCODER_MODE_ROBOT_C72=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW8=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_BW36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C12=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C24=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C36=1 \
+            -DCSSTV_DECODER_MODE_ROBOT_C72=1 \
             "${sources[@]}" \
             "${tests[@]}" \
             -o build/test_suite
